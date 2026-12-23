@@ -8,7 +8,7 @@
 import json, os, re, sys, tempfile, shutil
 
 OLD_NAMES = ['芬嵐', '仲誠', '淑棻', '博彥']
-KEYS = {'ep', 'era', 'status', 'file', 'title', 'img', 'pics', 'audio', 'script'}   # script：1998 演出原稿 {top:[...], end:[...]}，讀完 scriptUnlock 那一集才顯示   # img：每集主圖，路徑相對於作品資料夾；audio：聲音檔名（不含副檔名）
+KEYS = {'ep', 'era', 'status', 'file', 'title', 'hook', 'img', 'pics', 'audio', 'script'}   # script：1998 演出原稿 {top:[...], end:[...]}，讀完 scriptUnlock 那一集才顯示   # img：每集主圖，路徑相對於作品資料夾；audio：聲音檔名（不含副檔名）
 
 def check(root):
     errs = []

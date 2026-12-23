@@ -116,6 +116,7 @@ a{color:inherit;text-decoration:none}
 .toc button{display:flex;width:100%;gap:12px;align-items:baseline;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line)}
 .toc button span{color:var(--dim);font-size:13px;width:48px;flex:none;font-variant-numeric:tabular-nums}
 .toc button b{font-weight:500;font-size:15px;flex:1}
+.toc button b small{display:block;margin-top:4px;font-weight:400;font-size:14px;line-height:1.5;color:var(--sub)}
 .toc button em{font-style:normal;font-size:12px;color:var(--dim)}
 .toc button.cur b{color:var(--gold)}
 .toc button.read b{color:var(--sub)}
@@ -172,6 +173,7 @@ a{color:inherit;text-decoration:none}
 .endcard{margin:10px 22px 0;padding:16px;border-radius:12px;border:1px solid #8884;text-align:center}
 .endcard .e1{font-size:13px;color:var(--rsub);letter-spacing:2px}
 .endcard .e2{font-family:var(--serif);font-size:18px;margin-top:8px}
+.endcard .e3{font-size:15px;line-height:1.6;color:var(--rsub);margin-top:6px}
 .rnav{display:flex;gap:10px;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
 .rnav button{flex:1;height:44px;border-radius:22px;border:1px solid #8886;font-size:15px}
 .rnav button:disabled{opacity:.35}
@@ -186,7 +188,9 @@ a{color:inherit;text-decoration:none}
 .seg button{min-width:44px;height:34px;padding:0 12px;border-radius:17px;background:var(--card);border:1px solid var(--line);font-size:14px}
 .seg button.on{border-color:var(--gold);color:var(--gold)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;background:#000c;color:#fff;font-size:14px;padding:8px 16px;border-radius:18px}
-.eras{display:flex;gap:8px;margin-bottom:12px}
+.eras{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.eras::-webkit-scrollbar{display:none}
+.eras button{flex:none;white-space:nowrap}
 .eras button{font-size:13px;padding:4px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--sub)}
 .eras button.on{border-color:var(--gold);color:var(--gold)}
 .cell.plan{color:var(--dim);background:transparent;border:1px dashed var(--line)}

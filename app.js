@@ -26,13 +26,19 @@ function tt(e){return e.status==='planned'?'規劃中':e.title}
 function eraName(w,e){if(w.eras){var x=w.eras.filter(function(z){return z[0]===e.era})[0];return x?x[1]:esc(e.era)}return e.era==='古代'?'古代故事':'1998 劇團'}
 function pubCount(d){return d.episodes.filter(function(e){return e.status==='ready'}).length}
 function latest(d){var r=d.episodes.filter(function(e){return e.status==='ready'});return r.length?r[r.length-1]:null}
+/* 手機剛從背景回來或訊號不穩時常抓不到：自動再試兩次才算失敗 */
+function net(p,n){
+  n=n||0;
+  return fetch(p,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(p);return r})
+    .catch(function(e){if(n>=2)throw e;return new Promise(function(ok){setTimeout(ok,n?2000:700)}).then(function(){return net(p,n+1)})});
+}
 function getJSON(p){
   if(PRE&&PRE.json[p])return Promise.resolve(PRE.json[p]);
-  return fetch(p,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(p);return r.json()});
+  return net(p).then(function(r){return r.json()});
 }
 function getText(p){
   if(PRE&&PRE.text[p]!=null)return Promise.resolve(PRE.text[p]);
-  return fetch(p,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(p);return r.text()});
+  return net(p).then(function(r){return r.text()});
 }
 function loadEps(w){
   if(EPS[w.id])return Promise.resolve(EPS[w.id]);
@@ -63,7 +69,11 @@ function route(){
   if(h[0]==='soon')return soonPage();
   home();
 }
-function fail(){app.className='wrap';app.innerHTML='<div class="empty"><div class="big">⚠</div>資料讀取失敗，請重新整理。</div>'}
+var FAILED=false;
+function fail(){FAILED=true;app.className='wrap';app.innerHTML='<div class="empty"><div class="big">⚠</div>資料讀取失敗，請重新整理。<br><button id="rld" style="margin-top:18px;padding:10px 26px;border-radius:999px;border:1px solid currentColor;background:none;color:inherit;font-size:16px">重新整理</button></div>';
+  var b=document.getElementById('rld');if(b)b.onclick=function(){location.reload()}}
+function refail(){if(FAILED&&document.visibilityState!=='hidden'&&navigator.onLine!==false)location.reload()}
+window.addEventListener('online',refail);document.addEventListener('visibilitychange',refail);
 function nav(on){
   var I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
          fav:'<path d="M6 3h12v18l-6-4-6 4z"/>',
@@ -147,7 +157,7 @@ function epList(w,cur){
   else if(ui.mode==='grid'){
     h+='<div class="grid">'+list.map(function(e){return'<button class="cell'+cls(e)+'" data-ep="'+e.ep+'" title="'+esc(tt(e))+'">'+e.ep+'</button>'}).join('')+'</div>';
   }else{
-    h+='<div class="toc">'+list.map(function(e){return'<button class="'+cls(e).trim()+'" data-ep="'+e.ep+'"><span>第'+e.ep+'集</span><b>'+esc(tt(e))+'</b>'+tag(e)+'</button>'}).join('')+'</div>';
+    h+='<div class="toc">'+list.map(function(e){return'<button class="'+cls(e).trim()+'" data-ep="'+e.ep+'"><span>第'+e.ep+'集</span><b>'+esc(tt(e))+(e.hook?'<small>'+esc(e.hook)+'</small>':'')+'</b>'+tag(e)+'</button>'}).join('')+'</div>';
   }
   h+='<div class="legend"><span><i style="background:var(--text)"></i>已上架</span><span><i style="background:var(--dim)"></i>撰寫中</span><span><i style="background:var(--sub)"></i>已讀 ✓</span><span><i style="background:var(--gold)"></i>上次讀到</span></div>';
   return h;
@@ -174,7 +184,7 @@ function reader(w,n){
    '<div class="rbar"><i id="rbar"></i></div>'+
    (e.img?'<figure class="epimg"><img src="'+esc(wimg(w,e.img))+'" alt="" fetchpriority="high" decoding="async"></figure>':'')+'<div class="rhead"><div class="sc">'+eraName(w,e)+'・第 '+n+' 集</div><h2>'+esc(tt(e))+'</h2><div class="orn">◆ ◆ ◆</div></div>'+(e.status==='draft'?'<div class="draftnote">舊版備份，尚未經作者核定，只在私人預覽檔出現，不會公開。</div>':'')+
    '<div id="body"></div>'+
-   '<div class="endcard"><div class="e1">第 '+n+' 集　完</div><div class="e2">'+(nx?'下一集：'+esc(tt(nx)):'全書完')+'</div></div>'+
+   '<div class="endcard"><div class="e1">第 '+n+' 集　完</div><div class="e2">'+(nx?'下一集：'+esc(tt(nx)):'全書完')+'</div>'+(nx&&nx.hook?'<div class="e3">'+esc(nx.hook)+'</div>':'')+'</div>'+
    '<div class="rnav"><button id="prev"'+(n>1?'':' disabled')+'>‹ 上一集</button><button id="list">選集</button><button id="next"'+(nx?'':' disabled')+'>下一集 ›</button></div>'+
    (fab?'<button class="ttsfab" id="ttsb" aria-label="聽這一集">'+IC.ear+'<span>聽</span></button>':'')+'</div>';   // 聽的按鈕放右下角，大拇指按得到
   window.scrollTo(0,0);
