@@ -56,7 +56,7 @@ function favs(){return store.get('fav',[])}
 function touchRecent(id,n){var r=store.get('recent',[]).filter(function(x){return x.id!==id});r.unshift({id:id,ep:n,t:Date.now()});store.set('recent',r.slice(0,20))}
 
 /* ---------- 路由 ---------- */
-// #/  #/fav  #/me  #/soon  #/w/作品  #/w/作品/集數
+// #/  #/fav  #/me  #/soon  #/w/作品  #/w/作品/集數  #/v/作品/集數（朗讀劇）
 function route(){
   clearInterval(timer);
   var go=ls.next;ls.next=false;if(!go)lsStop();   // 聽完一集自動接下一集時，聲音不停、播放列留著
@@ -64,6 +64,7 @@ function route(){
   if(onScroll){window.removeEventListener('scroll',onScroll);onScroll=null}   // 離開閱讀頁就不再記位置
   var h=location.hash.replace(/^#\/?/,'').split('/');
   if(h[0]==='w'&&work(h[1])){var w=work(h[1]);return loadEps(w).then(function(){h[2]?reader(w,+h[2]):workPage(w)}).catch(fail)}
+  if(h[0]==='v'&&work(h[1])){var vw=work(h[1]);return loadEps(vw).then(function(){watch(vw,+h[2])}).catch(fail)}
   if(h[0]==='fav')return favPage();
   if(h[0]==='me')return mePage();
   if(h[0]==='soon')return soonPage();
@@ -127,6 +128,7 @@ function workPage(w){
    '<div class="acts"><button class="btn" data-go="#/w/'+w.id+'/'+(last||1)+'">'+(last?'繼續閱讀　第 '+last+' 集':'從第一集開始讀')+'</button>'+
    '<button class="btn ghost'+(fav?' on':'')+'" id="fav">'+(fav?'★ 已收藏':'☆ 收藏')+'</button></div>'+
    (rd?'<div class="prog"><i style="width:'+Math.round(rd/pubCount(d)*100)+'%"></i></div><div class="progt">已讀 '+rd+' / '+pubCount(d)+' 集</div>':'')+
+   vshelf(w)+
    '<div class="tabs"><button data-t="intro">簡介</button><button data-t="eps">選集</button></div><div class="pane" id="pane"></div>';
   app.className='wrap hasnav';app.innerHTML=h+nav('');
   bindGo();startCarousel();
@@ -169,6 +171,42 @@ function bindList(w,p,redraw,onPick){
   p.querySelectorAll('[data-ep]').forEach(function(b){b.onclick=function(){if(onPick)onPick();location.hash='#/w/'+w.id+'/'+b.dataset.ep}});
 }
 
+/* ---------- 朗讀劇（影片） ---------- */
+function vids(w){return EPS[w.id].episodes.filter(function(e){return ready(e)&&e.video})}
+function vpos(w,n){return store.get('vpos_'+w.id+'_'+n,0)}
+function vcard(w,e,on){
+  return'<button class="vc'+(on?' on':'')+'" data-go="#/v/'+w.id+'/'+e.ep+'"><span class="vp0"><img src="'+esc(wimg(w,e.video.poster))+'" alt="" loading="lazy"><i class="pl">▶</i><em>'+esc(e.video.len)+'</em></span><b>第 '+e.ep+' 集　'+esc(e.title)+'</b></button>';
+}
+function vshelf(w){
+  var v=vids(w);if(!v.length)return'';
+  return'<div class="sec"><h2>朗讀劇</h2><small>點封面直接看</small></div><div class="vs'+(v.length===1?' one':'')+'">'+v.map(function(e){return vcard(w,e)}).join('')+'</div>';
+}
+function watch(w,n){
+  var v=vids(w),k=-1;v.forEach(function(e,i){if(e.ep===n)k=i});
+  if(k<0){location.hash='#/w/'+w.id;return}
+  var e=v[k],nx=v[k+1],at=vpos(w,n),SP=[1,1.25,1.5,.9],sp=0;
+  app.className='wrap';
+  app.innerHTML='<div class="watch"><div class="wtop"><button class="ic" data-go="#/w/'+w.id+'" aria-label="回作品頁">‹</button><div class="t">'+esc(w.title)+'・第 '+n+' 集</div></div>'+
+   '<div class="wv"><video id="vd" controls playsinline preload="metadata" poster="'+esc(wimg(w,e.video.poster))+'" src="'+esc(wbase(w)+e.video.src)+'"></video>'+
+   '<div class="wend" id="wend" hidden><b>第 '+n+' 集　完</b><span>'+(nx?'下一集：'+esc(nx.title):'下一集朗讀劇製作中')+'</span><div>'+(nx?'<button class="btn" id="wnx">看下一集</button>':'')+'<button class="btn ghost" id="wre">再看一次</button></div></div></div>'+
+   '<div class="wi"><h2>'+esc(e.title)+'</h2><p>'+esc(e.video.note||e.hook||'')+'</p>'+
+   '<div class="wb"><button id="wsp">倍速 1x</button><button data-go="#/w/'+w.id+'/'+n+'">看文字版</button></div>'+
+   (v.length>1?'<h3>朗讀劇選集</h3><div class="vs">'+v.map(function(x){return vcard(w,x,x.ep===n)}).join('')+'</div>':'')+'</div></div>';
+  window.scrollTo(0,0);bindGo();touchRecent(w.id,n);
+  var d=document.getElementById('vd'),end=document.getElementById('wend'),t0=0;
+  d.addEventListener('loadedmetadata',function(){if(at>5&&at<d.duration-20){d.currentTime=at;toast('從上次看到的地方繼續')}});
+  d.addEventListener('timeupdate',function(){if(Math.abs(d.currentTime-t0)>4){t0=d.currentTime;store.set('vpos_'+w.id+'_'+n,Math.floor(t0))}});
+  d.addEventListener('play',function(){end.hidden=true});
+  d.addEventListener('ended',function(){store.del('vpos_'+w.id+'_'+n);
+    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();else if(d.webkitDisplayingFullscreen)d.webkitExitFullscreen();
+    end.hidden=false;if(nx)timer=setTimeout(function(){location.hash='#/v/'+w.id+'/'+nx.ep},5000)});
+  d.addEventListener('error',function(){toast('影片暫時讀不到，請稍後再試')});
+  document.getElementById('wre').onclick=function(){clearTimeout(timer);d.currentTime=0;d.play()};
+  if(nx)document.getElementById('wnx').onclick=function(){location.hash='#/v/'+w.id+'/'+nx.ep};
+  document.getElementById('wsp').onclick=function(){sp=(sp+1)%SP.length;d.playbackRate=SP[sp];this.textContent='倍速 '+SP[sp]+'x'};
+  var p=d.play();if(p&&p.catch)p.catch(function(){});   // 點封面進來就直接播；瀏覽器不准就等觀眾自己按
+}
+
 /* ---------- 閱讀頁 ---------- */
 var FS=[17,19,21,24], THEMES=[['dark','夜'],['paper','紙'],['white','白']];
 var onScroll=null;
@@ -183,6 +221,7 @@ function reader(w,n){
    '<div class="rtop"><button class="ic" data-go="#/w/'+w.id+'" aria-label="回作品頁">‹</button><div class="t">第 '+n+' 集　'+esc(tt(e))+'</div><button class="ic" id="aa" aria-label="閱讀設定" style="font-size:16px">Aa</button></div>'+
    '<div class="rbar"><i id="rbar"></i></div>'+
    (e.img?'<figure class="epimg"><img src="'+esc(wimg(w,e.img))+'" alt="" fetchpriority="high" decoding="async"></figure>':'')+'<div class="rhead"><div class="sc">'+eraName(w,e)+'・第 '+n+' 集</div><h2>'+esc(tt(e))+'</h2><div class="orn">◆ ◆ ◆</div></div>'+(e.status==='draft'?'<div class="draftnote">舊版備份，尚未經作者核定，只在私人預覽檔出現，不會公開。</div>':'')+
+   (e.video?'<button class="vgo" data-go="#/v/'+w.id+'/'+n+'"><i>▶</i>看這一集的朗讀劇<small>'+esc(e.video.len)+'</small></button>':'')+
    '<div id="body"></div>'+
    '<div class="endcard"><div class="e1">第 '+n+' 集　完</div><div class="e2">'+(nx?'下一集：'+esc(tt(nx)):'全書完')+'</div>'+(nx&&nx.hook?'<div class="e3">'+esc(nx.hook)+'</div>':'')+'</div>'+
    '<div class="rnav"><button id="prev"'+(n>1?'':' disabled')+'>‹ 上一集</button><button id="list">選集</button><button id="next"'+(nx?'':' disabled')+'>下一集 ›</button></div>'+

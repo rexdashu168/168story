@@ -484,6 +484,7 @@
   },
   {
    "ep": 15,
+   "video": {"src": "video/EP015.mp4", "poster": "video/EP015_poster.webp", "len": "24:26", "note": "旁白朗讀整集故事，邊聽邊看。畫面、旁白與配樂由 AI 協助製作。"},
    "era": "古代",
    "status": "ready",
    "file": "EP015.md",

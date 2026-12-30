@@ -8,7 +8,7 @@
 import json, os, re, sys, tempfile, shutil
 
 OLD_NAMES = ['芬嵐', '仲誠', '淑棻', '博彥']
-KEYS = {'ep', 'era', 'status', 'file', 'title', 'hook', 'img', 'pics', 'audio', 'script'}   # script：1998 演出原稿 {top:[...], end:[...]}，讀完 scriptUnlock 那一集才顯示   # img：每集主圖，路徑相對於作品資料夾；audio：聲音檔名（不含副檔名）
+KEYS = {'ep', 'era', 'status', 'file', 'title', 'hook', 'img', 'pics', 'audio', 'script', 'video'}   # script：1998 演出原稿 {top:[...], end:[...]}，讀完 scriptUnlock 那一集才顯示   # img：每集主圖，路徑相對於作品資料夾；audio：聲音檔名（不含副檔名）
 
 def check(root):
     errs = []
@@ -42,6 +42,16 @@ def check(root):
                 errs.append('%s：有聲音檔，但作品清單沒有正確的聲音檔網址（https:// 開頭、/ 結尾）' % tag)
             if e.get('img') and not os.path.exists(os.path.join(base, e['img'])):
                 errs.append('%s：主圖不存在 %s' % (tag, e['img']))
+            v = e.get('video')                             # 朗讀劇影片：欄位固定、檔案要在、GitHub 單檔上限 100MB
+            if v is not None:
+                if set(v) != {'src', 'poster', 'len', 'note'}:
+                    errs.append('%s：影片欄位只准 src／poster／len／note，現在是 %s' % (tag, sorted(v)))
+                for p in (v.get('src', ''), v.get('poster', '')):
+                    fp = os.path.join(base, p)
+                    if not p or not os.path.isfile(fp):
+                        errs.append('%s：影片或封面不存在 %s' % (tag, p))
+                    elif os.path.getsize(fp) > 95 * 1024 * 1024:
+                        errs.append('%s：影片超過 95MB %s' % (tag, p))
             for pos, L in (e.get('script') or {}).items():
                 if pos not in ('top', 'end'):
                     errs.append('%s：原稿位置只能是 top 或 end，現在是 %s' % (tag, pos))
@@ -100,10 +110,11 @@ def self_test(root):
         d['episodes'][w[2]]['note'] = '內部摘要'            # 壞案例四：內部欄位跑進公開目錄
         d['episodes'][w[3]]['status'] = 'draft'            # 壞案例五：私人預覽的狀態跑進公開目錄
         d['episodes'][w[1]]['img'] = 'img/ep/不存在.jpg'     # 壞案例六：主圖不存在
+        d['episodes'][w[3]]['video'] = {'src': 'video/不存在.mp4', 'memo': '內部'}   # 壞案例十一：影片不存在、夾帶內部欄位
         d['episodes'][w[2]]['audio'] = 'EP903'              # 壞案例八：有聲音檔，作品卻沒有聲音檔網址
         json.dump(d, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
         errs, _ = check(t)
-        for k in ('找不到正文', '舊人名', '不該有的欄位', '狀態只能是', '主圖不存在', '聲音檔網址'):
+        for k in ('找不到正文', '舊人名', '不該有的欄位', '狀態只能是', '主圖不存在', '聲音檔網址', '影片或封面不存在', '影片欄位只准'):
             assert any(k in e for e in errs), (k, errs)
         open(os.path.join(t, 'works', 'liancheng', 'chapters', d['episodes'][w[0]]['file']), 'w', encoding='utf-8').write('正文。\n\n![圖](不存在.jpg)\n')
         errs, _ = check(t)                                 # 壞案例三：插圖不存在
