@@ -521,7 +521,22 @@ function mePage(){
 }
 
 /* ---------- 啟動 ---------- */
-window.addEventListener('hashchange',function(){if(SITE)route()});
+window.addEventListener('hashchange',function(){if(SITE)route();fresh()});
+/* 從手機桌面圖示開的，舊畫面會一直留在記憶體：打開、切回來、換頁時看看有沒有新版，有就自動換新。
+   正在看文章或影片時不打斷，回到首頁或作品頁再換；同一個新版只試一次，免得一直重開。 */
+var freshAt=0;
+function fresh(){
+  if(PRE||location.protocol!=='https:'&&!window.__FRESH||document.visibilityState==='hidden'||Date.now()-freshAt<15000)return;
+  if(/^#\/(v\/|w\/[^\/]+\/\d)/.test(location.hash))return;
+  freshAt=Date.now();
+  var me=document.querySelector('script[src*="app.js"]');if(!me)return;
+  fetch('index.html?t='+freshAt,{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var m=t.match(/app\.js\?v=\d+/);if(!m||me.getAttribute('src')===m[0])return;
+    try{if(sessionStorage.getItem('dl_fresh')===m[0])return;sessionStorage.setItem('dl_fresh',m[0])}catch(e){return}
+    location.reload();
+  }).catch(function(){});
+}
+document.addEventListener('visibilitychange',fresh);window.addEventListener('pageshow',fresh);setTimeout(fresh,1500);
 getJSON('data/works.json').then(function(j){SITE=j.site;WORKS=j.works;route()}).catch(fail);
 if('serviceWorker' in navigator&&!PRE&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
