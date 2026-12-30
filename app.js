@@ -101,6 +101,7 @@ function home(){
     var heroes=[];WORKS.forEach(function(w){if(w.homeHero===false)return;w.hero.forEach(function(p){heroes.push(wimg(w,p))})});
     var rec=store.get('recent',[]).filter(function(x){return work(x.id)})[0];
     var h='<div class="top"><h1>'+esc(SITE.name)+'</h1></div>'+carousel(heroes);
+    WORKS.forEach(function(w){h+=vshelf(w,1)});   // 朗讀劇放首頁最上面，一進來就看得到
     if(rec){var w=work(rec.id),e=EPS[w.id].episodes[rec.ep-1];
       h+='<div class="sec"><h2>繼續閱讀</h2></div><div class="cont"><img src="'+wimg(w,w.cover)+'" alt=""><div class="t"><b>'+esc(w.title)+'－'+esc(w.subtitle)+'</b><span>讀到第 '+rec.ep+' 集・'+esc(e?tt(e):'')+'</span></div><button class="go" data-go="#/w/'+w.id+'/'+rec.ep+'">繼續</button></div>'}
     h+='<div class="sec"><h2>全部作品</h2><small>'+WORKS.length+' 部</small></div><div class="shelf">'+WORKS.map(bookCard).join('')+'</div>';
@@ -177,9 +178,10 @@ function vpos(w,n){return store.get('vpos_'+w.id+'_'+n,0)}
 function vcard(w,e,on){
   return'<button class="vc'+(on?' on':'')+'" data-go="#/v/'+w.id+'/'+e.ep+'"><span class="vp0"><img src="'+esc(wimg(w,e.video.poster))+'" alt="" loading="lazy"><i class="pl">▶</i><em>'+esc(e.video.len)+'</em></span><b>第 '+e.ep+' 集　'+esc(e.title)+'</b></button>';
 }
-function vshelf(w){
+function vshelf(w,home){
   var v=vids(w);if(!v.length)return'';
-  return'<div class="sec"><h2>朗讀劇</h2><small>點封面直接看</small></div><div class="vs'+(v.length===1?' one':'')+'">'+v.map(function(e){return vcard(w,e)}).join('')+'</div>';
+  if(home)v=v.slice(-4).reverse();   // 首頁只放最新四集
+  return'<div class="sec"><h2>朗讀劇</h2><small>'+(home?esc(w.title):'點封面直接看')+'</small></div><div class="vs'+(v.length===1?' one':'')+'">'+v.map(function(e){return vcard(w,e)}).join('')+'</div>';
 }
 function watch(w,n){
   var v=vids(w),k=-1;v.forEach(function(e,i){if(e.ep===n)k=i});
@@ -189,10 +191,10 @@ function watch(w,n){
   app.innerHTML='<div class="watch"><div class="wtop"><button class="ic" data-go="#/w/'+w.id+'" aria-label="回作品頁">‹</button><div class="t">'+esc(w.title)+'・第 '+n+' 集</div></div>'+
    '<div class="wv"><video id="vd" controls playsinline preload="metadata" poster="'+esc(wimg(w,e.video.poster))+'" src="'+esc(wbase(w)+e.video.src)+'"></video>'+
    '<div class="wend" id="wend" hidden><b>第 '+n+' 集　完</b><span>'+(nx?'下一集：'+esc(nx.title):'下一集朗讀劇製作中')+'</span><div>'+(nx?'<button class="btn" id="wnx">看下一集</button>':'')+'<button class="btn ghost" id="wre">再看一次</button></div></div></div>'+
-   '<div class="wi"><h2>'+esc(e.title)+'</h2><p>'+esc(e.video.note||e.hook||'')+'</p>'+
+   '<div class="wi"><h2>'+esc(e.title)+'</h2>'+String(e.video.note||e.hook||'').split('\n').map(function(t){return'<p>'+esc(t)+'</p>'}).join('')+
    '<div class="wb"><button id="wsp">倍速 1x</button><button data-go="#/w/'+w.id+'/'+n+'">看文字版</button></div>'+
    (v.length>1?'<h3>朗讀劇選集</h3><div class="vs">'+v.map(function(x){return vcard(w,x,x.ep===n)}).join('')+'</div>':'')+'</div></div>';
-  window.scrollTo(0,0);bindGo();touchRecent(w.id,n);
+  window.scrollTo(0,0);bindGo();
   var d=document.getElementById('vd'),end=document.getElementById('wend'),t0=0;
   d.addEventListener('loadedmetadata',function(){if(at>5&&at<d.duration-20){d.currentTime=at;toast('從上次看到的地方繼續')}});
   d.addEventListener('timeupdate',function(){if(Math.abs(d.currentTime-t0)>4){t0=d.currentTime;store.set('vpos_'+w.id+'_'+n,Math.floor(t0))}});

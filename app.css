@@ -249,7 +249,7 @@ body.ttson .toast{bottom:calc(124px + env(safe-area-inset-bottom))}
 .wend .btn{flex:none;width:auto;padding:0 22px}
 .wi{padding:18px 0 calc(40px + env(safe-area-inset-bottom))}
 .wi h2{margin:0;padding:0 16px;font-family:var(--serif);font-size:22px;line-height:1.5;color:var(--gold)}
-.wi p{margin:8px 0 0;padding:0 16px;font-size:16px;line-height:1.8}
+.wi p{margin:10px 0 0;padding:0 16px;font-family:var(--serif);font-size:17px;line-height:1.85}
 .wi h3{margin:26px 16px 12px;font-size:17px}
 .wb{display:flex;gap:10px;padding:16px 16px 0}
 .wb button{flex:1;height:44px;border-radius:22px;background:var(--card);border:1px solid var(--line);font-size:16px}
