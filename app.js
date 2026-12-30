@@ -190,7 +190,7 @@ function watch(w,n){
   app.className='wrap';
   app.innerHTML='<div class="watch"><div class="wtop"><button class="ic" data-go="#/w/'+w.id+'" aria-label="回作品頁">‹</button><div class="t">'+esc(w.title)+'・第 '+n+' 集</div></div>'+
    '<div class="wv"><video id="vd" controls playsinline preload="metadata" poster="'+esc(wimg(w,e.video.poster))+'" src="'+esc(wbase(w)+e.video.src)+'"></video>'+
-   '<div class="wend" id="wend" hidden><b>第 '+n+' 集　完</b><span>'+(nx?'下一集：'+esc(nx.title):'下一集朗讀劇製作中')+'</span><div>'+(nx?'<button class="btn" id="wnx">看下一集</button>':'')+'<button class="btn ghost" id="wre">再看一次</button></div></div></div>'+
+   '<div class="wend" id="wend" hidden><b>第 '+n+' 集　完</b><span>'+(nx?(nx.ep===n+1?'下一集：':'接著看第 '+nx.ep+' 集：')+esc(nx.title):'下一集朗讀劇製作中')+'</span><div>'+(nx?'<button class="btn" id="wnx">'+(nx.ep===n+1?'看下一集':'看第 '+nx.ep+' 集')+'</button>':'')+'<button class="btn ghost" id="wre">再看一次</button></div></div></div>'+
    '<div class="wi"><h2>'+esc(e.title)+'</h2>'+String(e.video.note||e.hook||'').split('\n').map(function(t){return'<p>'+esc(t)+'</p>'}).join('')+
    '<div class="wb"><button id="wsp">倍速 1x</button><button data-go="#/w/'+w.id+'/'+n+'">看文字版</button></div>'+
    (v.length>1?'<h3>朗讀劇選集</h3><div class="vs">'+v.map(function(x){return vcard(w,x,x.ep===n)}).join('')+'</div>':'')+'</div></div>';
@@ -201,7 +201,7 @@ function watch(w,n){
   d.addEventListener('play',function(){end.hidden=true});
   d.addEventListener('ended',function(){store.del('vpos_'+w.id+'_'+n);
     if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();else if(d.webkitDisplayingFullscreen)d.webkitExitFullscreen();
-    end.hidden=false;if(nx)timer=setTimeout(function(){location.hash='#/v/'+w.id+'/'+nx.ep},5000)});
+    end.hidden=false;if(nx&&nx.ep===n+1)timer=setTimeout(function(){location.hash='#/v/'+w.id+'/'+nx.ep},5000)});
   d.addEventListener('error',function(){toast('影片暫時讀不到，請稍後再試')});
   document.getElementById('wre').onclick=function(){clearTimeout(timer);d.currentTime=0;d.play()};
   if(nx)document.getElementById('wnx').onclick=function(){location.hash='#/v/'+w.id+'/'+nx.ep};

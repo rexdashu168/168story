@@ -227,9 +227,12 @@ body.ttson .toast{bottom:calc(124px + env(safe-area-inset-bottom))}
 .vs.one{grid-template-columns:1fr}
 .vc{display:block;width:100%;padding:0;text-align:left}
 .vc .vp0{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.vs:not(.one) .vc .pl{left:6px;top:6px;width:32px;height:32px;font-size:13px}
+.vs:not(.one) .vc em{right:6px;top:6px;font-size:12px;padding:1px 6px}
+.vs:not(.one) .vc b{font-size:15px}
 .vc.on .vp0{border-color:var(--gold)}
 .vc img{width:100%;height:100%;object-fit:cover;display:block}
-.vc .pl{position:absolute;left:10px;top:10px;width:46px;height:46px;padding-left:3px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#c9342fee;color:#fff;font-style:normal;font-size:18px}
+.vc .pl{z-index:1;position:absolute;left:10px;top:10px;width:46px;height:46px;padding-left:3px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#c9342fee;color:#fff;font-style:normal;font-size:18px}
 .vc em{position:absolute;right:10px;top:10px;font-style:normal;font-size:13px;color:#fff;background:#000a;border-radius:6px;padding:2px 8px}
 .vc b{display:block;margin-top:8px;font-size:16px;line-height:1.45}
 .vgo{display:flex;align-items:center;gap:10px;width:calc(100% - 40px);margin:0 20px 22px;min-height:52px;padding:0 18px;border-radius:26px;background:linear-gradient(90deg,#c9342f,#e0b56a);color:#fff;font-weight:700;font-size:17px}
