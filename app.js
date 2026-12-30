@@ -536,6 +536,29 @@ function fresh(){
     location.reload();
   }).catch(function(){});
 }
+/* 下拉更新：手機桌面圖示開的沒有瀏覽器的下拉功能，自己做。看文章、看影片、開著選單時不啟用 */
+(function(){
+  var y0=null,x0=0,dy=0,el=null,MAX=110,GO=70;
+  function off(){return/^#\/(v\/|w\/[^\/]+\/\d)/.test(location.hash)||document.querySelector('.mask,.sheet')}
+  function hide(){if(el){el.remove();el=null}y0=null;dy=0}
+  window.addEventListener('touchstart',function(e){y0=null;dy=0;if(e.touches.length===1&&window.scrollY<=0&&!off()){y0=e.touches[0].clientY;x0=e.touches[0].clientX}},{passive:true});
+  window.addEventListener('touchmove',function(e){
+    if(y0===null)return;
+    var d=e.touches[0].clientY-y0;
+    if(!el&&(window.scrollY>0||d<0||Math.abs(e.touches[0].clientX-x0)>d)){if(d<-4||Math.abs(e.touches[0].clientX-x0)>12)y0=null;return}
+    dy=Math.min(MAX,d*.55);if(dy<8&&!el)return;
+    if(!el){el=document.createElement('div');el.className='ptr';el.innerHTML='<i></i><span></span>';document.body.appendChild(el)}
+    el.style.transform='translate(-50%,'+Math.max(0,dy)+'px)';el.firstChild.style.transform='rotate('+dy*4+'deg)';
+    el.lastChild.textContent=dy>=GO?'放開就更新':'往下拉更新';
+  },{passive:true});
+  window.addEventListener('touchend',function(){
+    if(!el){y0=null;return}
+    if(dy<GO){hide();return}
+    el.classList.add('go');el.firstChild.style.transform='';el.lastChild.textContent='更新中';y0=null;
+    setTimeout(function(){location.reload()},350);
+  });
+  window.addEventListener('touchcancel',hide);
+})();
 document.addEventListener('visibilitychange',fresh);window.addEventListener('pageshow',fresh);setTimeout(fresh,1500);
 getJSON('data/works.json').then(function(j){SITE=j.site;WORKS=j.works;route()}).catch(fail);
 if('serviceWorker' in navigator&&!PRE&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
